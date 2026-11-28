@@ -1,0 +1,308 @@
+Location_ID,Location_Name,State,Area,Area_ID,Region,Division,Location_Type,Location_Requires_Spanish_Speaker,Branch_Size
+L0001,Branch 0001,CT,Northeast North,AR01,Northeast,East,Branch,Y,Large
+L0002,Branch 0002,PA,Northeast Central,AR02,Northeast,East,Branch,N,Medium
+L0003,Branch 0003,CT,Northeast South,AR03,Northeast,East,Branch,N,Small
+L0004,Branch 0004,CT,Northeast North,AR01,Northeast,East,Branch,N,Medium
+L0005,Branch 0005,PA,Northeast Central,AR02,Northeast,East,Branch,N,Large
+L0006,Branch 0006,CT,Northeast South,AR03,Northeast,East,Branch,N,Small
+L0007,Branch 0007,PA,Northeast North,AR01,Northeast,East,Branch,N,Medium
+L0008,Branch 0008,NJ,Northeast Central,AR02,Northeast,East,Branch,N,Medium
+L0009,Branch 0009,MA,Northeast South,AR03,Northeast,East,Branch,N,Medium
+L0010,Branch 0010,PA,Northeast North,AR01,Northeast,East,Branch,N,Large
+L0011,Branch 0011,NJ,Northeast Central,AR02,Northeast,East,Branch,Y,Medium
+L0012,Branch 0012,NY,Northeast South,AR03,Northeast,East,Branch,N,Small
+L0013,Branch 0013,NJ,Northeast North,AR01,Northeast,East,Branch,N,Medium
+L0014,Branch 0014,PA,Northeast Central,AR02,Northeast,East,Branch,Y,Large
+L0015,Branch 0015,NY,Northeast South,AR03,Northeast,East,Branch,N,Large
+L0016,Branch 0016,CT,Northeast North,AR01,Northeast,East,Branch,Y,Medium
+L0017,Branch 0017,MA,Northeast Central,AR02,Northeast,East,Branch,N,Large
+L0018,Branch 0018,MA,Northeast South,AR03,Northeast,East,Branch,N,Medium
+L0019,Branch 0019,CT,Northeast North,AR01,Northeast,East,Branch,N,Small
+L0020,Branch 0020,MA,Northeast Central,AR02,Northeast,East,Branch,N,Medium
+L0021,Branch 0021,PA,Northeast South,AR03,Northeast,East,Branch,N,Small
+L0022,Branch 0022,PA,Northeast North,AR01,Northeast,East,Branch,Y,Small
+L0023,Branch 0023,NJ,Northeast Central,AR02,Northeast,East,Branch,N,Medium
+L0024,Branch 0024,NY,Northeast South,AR03,Northeast,East,Branch,Y,Medium
+L0025,Branch 0025,NJ,Northeast North,AR01,Northeast,East,Branch,Y,Small
+L0026,Branch 0026,PA,Northeast Central,AR02,Northeast,East,Branch,N,Small
+L0027,Branch 0027,MA,Northeast South,AR03,Northeast,East,Branch,N,Large
+L0028,Branch 0028,MA,Northeast North,AR01,Northeast,East,Branch,N,Medium
+L0029,Branch 0029,NJ,Northeast Central,AR02,Northeast,East,Branch,N,Medium
+L0030,Branch 0030,PA,Northeast South,AR03,Northeast,East,Branch,N,Large
+L0031,Branch 0031,MA,Northeast North,AR01,Northeast,East,Branch,N,Small
+L0032,Branch 0032,PA,Northeast Central,AR02,Northeast,East,Branch,Y,Medium
+L0033,Branch 0033,CT,Northeast South,AR03,Northeast,East,Branch,Y,Medium
+L0034,Branch 0034,NY,Northeast North,AR01,Northeast,East,Branch,N,Medium
+L0035,Branch 0035,VA,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Large
+L0036,Branch 0036,DE,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Medium
+L0037,Branch 0037,NC,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,Y,Large
+L0038,Branch 0038,VA,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,Y,Medium
+L0039,Branch 0039,NC,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Medium
+L0040,Branch 0040,VA,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0041,Branch 0041,VA,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,Y,Small
+L0042,Branch 0042,MD,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Large
+L0043,Branch 0043,MD,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Small
+L0044,Branch 0044,DE,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,Y,Small
+L0045,Branch 0045,MD,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,Y,Small
+L0046,Branch 0046,NC,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Large
+L0047,Branch 0047,MD,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,Y,Large
+L0048,Branch 0048,VA,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Small
+L0049,Branch 0049,DE,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Small
+L0050,Branch 0050,VA,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Medium
+L0051,Branch 0051,VA,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Large
+L0052,Branch 0052,NC,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,Y,Small
+L0053,Branch 0053,DE,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Medium
+L0054,Branch 0054,MD,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,Y,Small
+L0055,Branch 0055,VA,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Small
+L0056,Branch 0056,MD,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Medium
+L0057,Branch 0057,MD,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,Y,Small
+L0058,Branch 0058,VA,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0059,Branch 0059,DE,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Medium
+L0060,Branch 0060,VA,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,Y,Medium
+L0061,Branch 0061,DE,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0062,Branch 0062,DE,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Small
+L0063,Branch 0063,DE,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Large
+L0064,Branch 0064,NC,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0065,Branch 0065,NC,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,Y,Medium
+L0066,Branch 0066,DE,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,N,Medium
+L0067,Branch 0067,DE,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0068,Branch 0068,MD,Mid-Atlantic North,AR04,Mid-Atlantic,East,Branch,N,Small
+L0069,Branch 0069,DE,Mid-Atlantic Central,AR05,Mid-Atlantic,East,Branch,Y,Large
+L0070,Branch 0070,DE,Mid-Atlantic South,AR06,Mid-Atlantic,East,Branch,N,Medium
+L0071,Branch 0071,SC,Southeast North,AR07,Southeast,East,Branch,Y,Large
+L0072,Branch 0072,TN,Southeast Central,AR08,Southeast,East,Branch,N,Small
+L0073,Branch 0073,GA,Southeast South,AR09,Southeast,East,Branch,Y,Large
+L0074,Branch 0074,SC,Southeast North,AR07,Southeast,East,Branch,N,Small
+L0075,Branch 0075,SC,Southeast Central,AR08,Southeast,East,Branch,N,Medium
+L0076,Branch 0076,SC,Southeast South,AR09,Southeast,East,Branch,Y,Small
+L0077,Branch 0077,GA,Southeast North,AR07,Southeast,East,Branch,Y,Medium
+L0078,Branch 0078,GA,Southeast Central,AR08,Southeast,East,Branch,N,Medium
+L0079,Branch 0079,SC,Southeast South,AR09,Southeast,East,Branch,N,Medium
+L0080,Branch 0080,GA,Southeast North,AR07,Southeast,East,Branch,N,Small
+L0081,Branch 0081,GA,Southeast Central,AR08,Southeast,East,Branch,Y,Small
+L0082,Branch 0082,SC,Southeast South,AR09,Southeast,East,Branch,Y,Small
+L0083,Branch 0083,SC,Southeast North,AR07,Southeast,East,Branch,Y,Medium
+L0084,Branch 0084,SC,Southeast Central,AR08,Southeast,East,Branch,N,Medium
+L0085,Branch 0085,GA,Southeast South,AR09,Southeast,East,Branch,N,Medium
+L0086,Branch 0086,GA,Southeast North,AR07,Southeast,East,Branch,Y,Medium
+L0087,Branch 0087,SC,Southeast Central,AR08,Southeast,East,Branch,Y,Small
+L0088,Branch 0088,TN,Southeast South,AR09,Southeast,East,Branch,Y,Large
+L0089,Branch 0089,TN,Southeast North,AR07,Southeast,East,Branch,N,Small
+L0090,Branch 0090,AL,Southeast Central,AR08,Southeast,East,Branch,N,Medium
+L0091,Branch 0091,TN,Southeast South,AR09,Southeast,East,Branch,N,Large
+L0092,Branch 0092,AL,Southeast North,AR07,Southeast,East,Branch,N,Medium
+L0093,Branch 0093,GA,Southeast Central,AR08,Southeast,East,Branch,Y,Medium
+L0094,Branch 0094,AL,Southeast South,AR09,Southeast,East,Branch,N,Small
+L0095,Branch 0095,AL,Southeast North,AR07,Southeast,East,Branch,N,Large
+L0096,Branch 0096,SC,Southeast Central,AR08,Southeast,East,Branch,N,Small
+L0097,Branch 0097,AL,Southeast South,AR09,Southeast,East,Branch,Y,Large
+L0098,Branch 0098,TN,Southeast North,AR07,Southeast,East,Branch,Y,Medium
+L0099,Branch 0099,SC,Southeast Central,AR08,Southeast,East,Branch,N,Medium
+L0100,Branch 0100,TN,Southeast South,AR09,Southeast,East,Branch,N,Small
+L0101,Branch 0101,AL,Southeast North,AR07,Southeast,East,Branch,N,Medium
+L0102,Branch 0102,TN,Southeast Central,AR08,Southeast,East,Branch,N,Large
+L0103,Branch 0103,SC,Southeast South,AR09,Southeast,East,Branch,N,Small
+L0104,Branch 0104,GA,Southeast North,AR07,Southeast,East,Branch,N,Large
+L0105,Branch 0105,AL,Southeast Central,AR08,Southeast,East,Branch,Y,Small
+L0106,Branch 0106,TN,Southeast South,AR09,Southeast,East,Branch,Y,Large
+L0107,Branch 0107,SC,Southeast North,AR07,Southeast,East,Branch,N,Large
+L0108,Branch 0108,AL,Southeast Central,AR08,Southeast,East,Branch,Y,Large
+L0109,Branch 0109,TN,Southeast South,AR09,Southeast,East,Branch,Y,Medium
+L0110,Branch 0110,TN,Southeast North,AR07,Southeast,East,Branch,Y,Small
+L0111,Branch 0111,IN,Great Lakes North,AR10,Great Lakes,Central,Branch,Y,Medium
+L0112,Branch 0112,MN,Great Lakes Central,AR11,Great Lakes,Central,Branch,Y,Small
+L0113,Branch 0113,MN,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0114,Branch 0114,MI,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Small
+L0115,Branch 0115,IN,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Medium
+L0116,Branch 0116,OH,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Large
+L0117,Branch 0117,IN,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Medium
+L0118,Branch 0118,IN,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Small
+L0119,Branch 0119,OH,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0120,Branch 0120,IL,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Medium
+L0121,Branch 0121,IN,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Small
+L0122,Branch 0122,OH,Great Lakes South,AR12,Great Lakes,Central,Branch,Y,Medium
+L0123,Branch 0123,IL,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Medium
+L0124,Branch 0124,WI,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Small
+L0125,Branch 0125,WI,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Large
+L0126,Branch 0126,MN,Great Lakes North,AR10,Great Lakes,Central,Branch,Y,Medium
+L0127,Branch 0127,IL,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Medium
+L0128,Branch 0128,IN,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0129,Branch 0129,MN,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Medium
+L0130,Branch 0130,WI,Great Lakes Central,AR11,Great Lakes,Central,Branch,Y,Large
+L0131,Branch 0131,WI,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0132,Branch 0132,MN,Great Lakes North,AR10,Great Lakes,Central,Branch,Y,Large
+L0133,Branch 0133,IL,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Small
+L0134,Branch 0134,MI,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0135,Branch 0135,OH,Great Lakes North,AR10,Great Lakes,Central,Branch,Y,Large
+L0136,Branch 0136,MI,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Medium
+L0137,Branch 0137,OH,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Large
+L0138,Branch 0138,IN,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Small
+L0139,Branch 0139,MN,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Large
+L0140,Branch 0140,MI,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Large
+L0141,Branch 0141,MN,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Medium
+L0142,Branch 0142,WI,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Large
+L0143,Branch 0143,IL,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Small
+L0144,Branch 0144,IN,Great Lakes North,AR10,Great Lakes,Central,Branch,N,Small
+L0145,Branch 0145,MI,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Medium
+L0146,Branch 0146,IN,Great Lakes South,AR12,Great Lakes,Central,Branch,N,Medium
+L0147,Branch 0147,IN,Great Lakes North,AR10,Great Lakes,Central,Branch,Y,Medium
+L0148,Branch 0148,MN,Great Lakes Central,AR11,Great Lakes,Central,Branch,N,Medium
+L0149,Branch 0149,TX,Texas North,AR13,Texas,Central,Branch,Y,Small
+L0150,Branch 0150,TX,Texas Central,AR14,Texas,Central,Branch,Y,Large
+L0151,Branch 0151,LA,Texas South,AR15,Texas,Central,Branch,Y,Medium
+L0152,Branch 0152,LA,Texas North,AR13,Texas,Central,Branch,N,Medium
+L0153,Branch 0153,LA,Texas Central,AR14,Texas,Central,Branch,Y,Small
+L0154,Branch 0154,TX,Texas South,AR15,Texas,Central,Branch,Y,Large
+L0155,Branch 0155,TX,Texas North,AR13,Texas,Central,Branch,Y,Medium
+L0156,Branch 0156,LA,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0157,Branch 0157,OK,Texas South,AR15,Texas,Central,Branch,Y,Small
+L0158,Branch 0158,TX,Texas North,AR13,Texas,Central,Branch,Y,Small
+L0159,Branch 0159,TX,Texas Central,AR14,Texas,Central,Branch,Y,Large
+L0160,Branch 0160,LA,Texas South,AR15,Texas,Central,Branch,Y,Medium
+L0161,Branch 0161,TX,Texas North,AR13,Texas,Central,Branch,Y,Medium
+L0162,Branch 0162,TX,Texas Central,AR14,Texas,Central,Branch,N,Large
+L0163,Branch 0163,LA,Texas South,AR15,Texas,Central,Branch,Y,Medium
+L0164,Branch 0164,OK,Texas North,AR13,Texas,Central,Branch,Y,Large
+L0165,Branch 0165,LA,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0166,Branch 0166,OK,Texas South,AR15,Texas,Central,Branch,Y,Small
+L0167,Branch 0167,LA,Texas North,AR13,Texas,Central,Branch,Y,Medium
+L0168,Branch 0168,TX,Texas Central,AR14,Texas,Central,Branch,Y,Large
+L0169,Branch 0169,OK,Texas South,AR15,Texas,Central,Branch,N,Medium
+L0170,Branch 0170,LA,Texas North,AR13,Texas,Central,Branch,Y,Large
+L0171,Branch 0171,TX,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0172,Branch 0172,OK,Texas South,AR15,Texas,Central,Branch,Y,Medium
+L0173,Branch 0173,LA,Texas North,AR13,Texas,Central,Branch,Y,Large
+L0174,Branch 0174,TX,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0175,Branch 0175,OK,Texas South,AR15,Texas,Central,Branch,Y,Small
+L0176,Branch 0176,TX,Texas North,AR13,Texas,Central,Branch,Y,Medium
+L0177,Branch 0177,TX,Texas Central,AR14,Texas,Central,Branch,Y,Small
+L0178,Branch 0178,OK,Texas South,AR15,Texas,Central,Branch,Y,Large
+L0179,Branch 0179,TX,Texas North,AR13,Texas,Central,Branch,Y,Small
+L0180,Branch 0180,OK,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0181,Branch 0181,OK,Texas South,AR15,Texas,Central,Branch,Y,Small
+L0182,Branch 0182,TX,Texas North,AR13,Texas,Central,Branch,Y,Small
+L0183,Branch 0183,TX,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0184,Branch 0184,LA,Texas South,AR15,Texas,Central,Branch,Y,Large
+L0185,Branch 0185,OK,Texas North,AR13,Texas,Central,Branch,Y,Small
+L0186,Branch 0186,OK,Texas Central,AR14,Texas,Central,Branch,Y,Large
+L0187,Branch 0187,OK,Texas South,AR15,Texas,Central,Branch,Y,Medium
+L0188,Branch 0188,TX,Texas North,AR13,Texas,Central,Branch,Y,Large
+L0189,Branch 0189,TX,Texas Central,AR14,Texas,Central,Branch,Y,Large
+L0190,Branch 0190,TX,Texas South,AR15,Texas,Central,Branch,Y,Large
+L0191,Branch 0191,OK,Texas North,AR13,Texas,Central,Branch,Y,Medium
+L0192,Branch 0192,TX,Texas Central,AR14,Texas,Central,Branch,Y,Medium
+L0193,Branch 0193,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0194,Branch 0194,FL,Florida Central,AR17,Florida,Central,Branch,Y,Large
+L0195,Branch 0195,FL,Florida South,AR18,Florida,Central,Branch,Y,Medium
+L0196,Branch 0196,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0197,Branch 0197,FL,Florida Central,AR17,Florida,Central,Branch,N,Large
+L0198,Branch 0198,FL,Florida South,AR18,Florida,Central,Branch,Y,Small
+L0199,Branch 0199,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0200,Branch 0200,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0201,Branch 0201,FL,Florida South,AR18,Florida,Central,Branch,N,Large
+L0202,Branch 0202,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0203,Branch 0203,FL,Florida Central,AR17,Florida,Central,Branch,Y,Small
+L0204,Branch 0204,FL,Florida South,AR18,Florida,Central,Branch,N,Small
+L0205,Branch 0205,FL,Florida North,AR16,Florida,Central,Branch,N,Medium
+L0206,Branch 0206,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0207,Branch 0207,FL,Florida South,AR18,Florida,Central,Branch,Y,Small
+L0208,Branch 0208,FL,Florida North,AR16,Florida,Central,Branch,Y,Large
+L0209,Branch 0209,FL,Florida Central,AR17,Florida,Central,Branch,Y,Small
+L0210,Branch 0210,FL,Florida South,AR18,Florida,Central,Branch,N,Large
+L0211,Branch 0211,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0212,Branch 0212,FL,Florida Central,AR17,Florida,Central,Branch,Y,Small
+L0213,Branch 0213,FL,Florida South,AR18,Florida,Central,Branch,Y,Large
+L0214,Branch 0214,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0215,Branch 0215,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0216,Branch 0216,FL,Florida South,AR18,Florida,Central,Branch,Y,Small
+L0217,Branch 0217,FL,Florida North,AR16,Florida,Central,Branch,Y,Small
+L0218,Branch 0218,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0219,Branch 0219,FL,Florida South,AR18,Florida,Central,Branch,N,Large
+L0220,Branch 0220,FL,Florida North,AR16,Florida,Central,Branch,Y,Small
+L0221,Branch 0221,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0222,Branch 0222,FL,Florida South,AR18,Florida,Central,Branch,Y,Small
+L0223,Branch 0223,FL,Florida North,AR16,Florida,Central,Branch,N,Small
+L0224,Branch 0224,FL,Florida Central,AR17,Florida,Central,Branch,N,Small
+L0225,Branch 0225,FL,Florida South,AR18,Florida,Central,Branch,Y,Medium
+L0226,Branch 0226,FL,Florida North,AR16,Florida,Central,Branch,Y,Small
+L0227,Branch 0227,FL,Florida Central,AR17,Florida,Central,Branch,Y,Medium
+L0228,Branch 0228,FL,Florida South,AR18,Florida,Central,Branch,Y,Large
+L0229,Branch 0229,FL,Florida North,AR16,Florida,Central,Branch,Y,Medium
+L0230,Branch 0230,FL,Florida Central,AR17,Florida,Central,Branch,Y,Small
+L0231,Branch 0231,FL,Florida South,AR18,Florida,Central,Branch,Y,Small
+L0232,Branch 0232,FL,Florida North,AR16,Florida,Central,Branch,Y,Small
+L0233,Branch 0233,UT,Mountain North,AR19,Mountain,West,Branch,N,Medium
+L0234,Branch 0234,NV,Mountain Central,AR20,Mountain,West,Branch,Y,Medium
+L0235,Branch 0235,UT,Mountain South,AR21,Mountain,West,Branch,Y,Large
+L0236,Branch 0236,CO,Mountain North,AR19,Mountain,West,Branch,Y,Small
+L0237,Branch 0237,NM,Mountain Central,AR20,Mountain,West,Branch,Y,Medium
+L0238,Branch 0238,NM,Mountain South,AR21,Mountain,West,Branch,N,Large
+L0239,Branch 0239,NM,Mountain North,AR19,Mountain,West,Branch,N,Small
+L0240,Branch 0240,AZ,Mountain Central,AR20,Mountain,West,Branch,Y,Medium
+L0241,Branch 0241,NM,Mountain South,AR21,Mountain,West,Branch,Y,Small
+L0242,Branch 0242,CO,Mountain North,AR19,Mountain,West,Branch,Y,Small
+L0243,Branch 0243,NV,Mountain Central,AR20,Mountain,West,Branch,Y,Small
+L0244,Branch 0244,AZ,Mountain South,AR21,Mountain,West,Branch,Y,Large
+L0245,Branch 0245,NM,Mountain North,AR19,Mountain,West,Branch,Y,Small
+L0246,Branch 0246,AZ,Mountain Central,AR20,Mountain,West,Branch,Y,Small
+L0247,Branch 0247,NV,Mountain South,AR21,Mountain,West,Branch,N,Small
+L0248,Branch 0248,UT,Mountain North,AR19,Mountain,West,Branch,N,Small
+L0249,Branch 0249,NV,Mountain Central,AR20,Mountain,West,Branch,Y,Small
+L0250,Branch 0250,AZ,Mountain South,AR21,Mountain,West,Branch,Y,Small
+L0251,Branch 0251,UT,Mountain North,AR19,Mountain,West,Branch,Y,Medium
+L0252,Branch 0252,NM,Mountain Central,AR20,Mountain,West,Branch,Y,Medium
+L0253,Branch 0253,NM,Mountain South,AR21,Mountain,West,Branch,N,Medium
+L0254,Branch 0254,NM,Mountain North,AR19,Mountain,West,Branch,Y,Small
+L0255,Branch 0255,CO,Mountain Central,AR20,Mountain,West,Branch,Y,Large
+L0256,Branch 0256,CO,Mountain South,AR21,Mountain,West,Branch,N,Small
+L0257,Branch 0257,CO,Mountain North,AR19,Mountain,West,Branch,Y,Small
+L0258,Branch 0258,UT,Mountain Central,AR20,Mountain,West,Branch,N,Small
+L0259,Branch 0259,CO,Mountain South,AR21,Mountain,West,Branch,Y,Medium
+L0260,Branch 0260,NV,Mountain North,AR19,Mountain,West,Branch,N,Small
+L0261,Branch 0261,UT,Mountain Central,AR20,Mountain,West,Branch,Y,Small
+L0262,Branch 0262,NV,Mountain South,AR21,Mountain,West,Branch,Y,Large
+L0263,Branch 0263,AZ,Mountain North,AR19,Mountain,West,Branch,Y,Medium
+L0264,Branch 0264,NV,Mountain Central,AR20,Mountain,West,Branch,N,Small
+L0265,Branch 0265,CO,Mountain South,AR21,Mountain,West,Branch,N,Medium
+L0266,Branch 0266,CO,Mountain North,AR19,Mountain,West,Branch,Y,Medium
+L0267,Branch 0267,WA,Pacific North,AR22,Pacific,West,Branch,Y,Medium
+L0268,Branch 0268,WA,Pacific Central,AR23,Pacific,West,Branch,Y,Medium
+L0269,Branch 0269,OR,Pacific South,AR24,Pacific,West,Branch,Y,Small
+L0270,Branch 0270,CA,Pacific North,AR22,Pacific,West,Branch,Y,Medium
+L0271,Branch 0271,WA,Pacific Central,AR23,Pacific,West,Branch,Y,Large
+L0272,Branch 0272,WA,Pacific South,AR24,Pacific,West,Branch,Y,Large
+L0273,Branch 0273,CA,Pacific North,AR22,Pacific,West,Branch,Y,Medium
+L0274,Branch 0274,WA,Pacific Central,AR23,Pacific,West,Branch,Y,Small
+L0275,Branch 0275,CA,Pacific South,AR24,Pacific,West,Branch,N,Medium
+L0276,Branch 0276,WA,Pacific North,AR22,Pacific,West,Branch,N,Small
+L0277,Branch 0277,OR,Pacific Central,AR23,Pacific,West,Branch,Y,Medium
+L0278,Branch 0278,WA,Pacific South,AR24,Pacific,West,Branch,Y,Medium
+L0279,Branch 0279,WA,Pacific North,AR22,Pacific,West,Branch,N,Small
+L0280,Branch 0280,WA,Pacific Central,AR23,Pacific,West,Branch,N,Small
+L0281,Branch 0281,CA,Pacific South,AR24,Pacific,West,Branch,Y,Small
+L0282,Branch 0282,OR,Pacific North,AR22,Pacific,West,Branch,Y,Small
+L0283,Branch 0283,CA,Pacific Central,AR23,Pacific,West,Branch,Y,Medium
+L0284,Branch 0284,WA,Pacific South,AR24,Pacific,West,Branch,Y,Large
+L0285,Branch 0285,OR,Pacific North,AR22,Pacific,West,Branch,N,Small
+L0286,Branch 0286,CA,Pacific Central,AR23,Pacific,West,Branch,Y,Small
+L0287,Branch 0287,WA,Pacific South,AR24,Pacific,West,Branch,N,Medium
+L0288,Branch 0288,WA,Pacific North,AR22,Pacific,West,Branch,N,Medium
+L0289,Branch 0289,CA,Pacific Central,AR23,Pacific,West,Branch,Y,Large
+L0290,Branch 0290,WA,Pacific South,AR24,Pacific,West,Branch,Y,Small
+L0291,Branch 0291,CA,Pacific North,AR22,Pacific,West,Branch,Y,Medium
+L0292,Branch 0292,WA,Pacific Central,AR23,Pacific,West,Branch,N,Large
+L0293,Branch 0293,CA,Pacific South,AR24,Pacific,West,Branch,Y,Small
+L0294,Branch 0294,CA,Pacific North,AR22,Pacific,West,Branch,Y,Small
+L0295,Branch 0295,WA,Pacific Central,AR23,Pacific,West,Branch,Y,Large
+L0296,Branch 0296,WA,Pacific South,AR24,Pacific,West,Branch,Y,Large
+L0297,Branch 0297,CA,Pacific North,AR22,Pacific,West,Branch,Y,Large
+L0298,Branch 0298,OR,Pacific Central,AR23,Pacific,West,Branch,Y,Large
+L0299,Branch 0299,CA,Pacific South,AR24,Pacific,West,Branch,Y,Small
+L0300,Branch 0300,CA,Pacific North,AR22,Pacific,West,Branch,N,Small
+L0301,Branch 0301,CA,Pacific Central,AR23,Pacific,West,Branch,N,Medium
+L0302,Branch 0302,CA,Pacific South,AR24,Pacific,West,Branch,N,Medium
+L0303,Branch 0303,CA,Pacific North,AR22,Pacific,West,Branch,N,Large
+L0304,Branch 0304,WA,Pacific Central,AR23,Pacific,West,Branch,Y,Large
+L0305,Branch 0305,OR,Pacific South,AR24,Pacific,West,Branch,Y,Medium
+L0306,Branch 0306,WA,Pacific North,AR22,Pacific,West,Branch,Y,Small
+L9000,Corporate Support Center,GA,Corporate,AR99,Corporate,Corporate,Corporate,N,Large

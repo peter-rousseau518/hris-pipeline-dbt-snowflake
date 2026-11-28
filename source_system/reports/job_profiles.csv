@@ -1,0 +1,28 @@
+Job_Profile_ID,Job_Profile_Name,Job_Family,Salary_Hourly,EEO1_Category,Standard_Occupational_Code,Workers_Compensation_Code,Exempt,Salary_Grade
+JP001,Yard Associate,Operations,Hourly,8 - Laborers and Helpers,53-7062,8018,N,H1
+JP002,Warehouse Associate,Operations,Hourly,8 - Laborers and Helpers,53-7062,8018,N,H1
+JP003,Forklift Operator,Operations,Hourly,7 - Operatives,53-7051,8018,N,H2
+JP004,Delivery Driver,Logistics,Hourly,7 - Operatives,53-3033,7219,N,H2
+JP005,CDL Driver,Logistics,Hourly,7 - Operatives,53-3032,7219,N,H4
+JP006,Sales Associate,Sales,Hourly,4 - Sales Workers,41-2022,8018,N,H2
+JP007,Customer Service Representative,Sales,Hourly,5 - Administrative Support Workers,43-4051,8810,N,H2
+JP008,Inside Sales Representative,Sales,Hourly,4 - Sales Workers,41-4012,8810,N,H3
+JP009,Outside Sales Representative,Sales,Salaried,4 - Sales Workers,41-4012,8742,Y,S3
+JP010,Irrigation Specialist,Product Specialists,Hourly,3 - Technicians,41-4012,8018,N,H3
+JP011,Nursery Specialist,Product Specialists,Hourly,3 - Technicians,45-2092,8018,N,H3
+JP012,Inventory Specialist,Operations,Hourly,5 - Administrative Support Workers,43-5081,8018,N,H3
+JP013,Equipment Mechanic,Operations,Hourly,6 - Craft Workers,49-3042,8380,N,H4
+JP014,Assistant Branch Manager,Branch Management,Salaried,1.2 - First/Mid-Level Officials and Managers,41-1012,8810,Y,S2
+JP015,Branch Manager,Branch Management,Salaried,1.2 - First/Mid-Level Officials and Managers,11-1021,8810,Y,S4
+JP016,Area Manager,Field Leadership,Salaried,1.2 - First/Mid-Level Officials and Managers,11-1021,8810,Y,S6
+JP017,Regional Director,Field Leadership,Salaried,1.1 - Executive/Senior-Level Officials and Managers,11-1021,8810,Y,S7
+JP018,Division Vice President,Field Leadership,Salaried,1.1 - Executive/Senior-Level Officials and Managers,11-1011,8810,Y,S8
+JP019,Purchasing Agent,Corporate,Salaried,2 - Professionals,13-1023,8810,Y,S3
+JP020,Credit Analyst,Corporate,Salaried,2 - Professionals,13-2041,8810,Y,S3
+JP021,Accounts Receivable Specialist,Corporate,Hourly,5 - Administrative Support Workers,43-3031,8810,N,H3
+JP022,HR Business Partner,Corporate,Salaried,2 - Professionals,13-1071,8810,Y,S4
+JP023,Payroll Specialist,Corporate,Hourly,5 - Administrative Support Workers,43-3051,8810,N,H3
+JP024,Data Analyst,Corporate,Salaried,2 - Professionals,15-2051,8810,Y,S4
+JP025,Marketing Specialist,Corporate,Salaried,2 - Professionals,13-1161,8810,Y,S3
+JP026,Safety Coordinator,Corporate,Salaried,2 - Professionals,19-5011,8810,Y,S3
+JP027,Corporate Department Manager,Corporate,Salaried,1.2 - First/Mid-Level Officials and Managers,11-3012,8810,Y,S6
