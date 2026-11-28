@@ -1,0 +1,38 @@
+# Copy to ~/.dbt/profiles.yml and fill in the three personal values.
+# Each target builds into its own environment database; the RAW (bronze) layer
+# is read from the same database (see models/staging/_sources.yml).
+# STAGING and PROD are normally deployed by GitHub Actions; run them locally
+# only in an emergency, as TRANSFORMER, so object ownership stays consistent.
+hris:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: <your_account_identifier>
+      user: <your_username>
+      password: <your_password>
+      role: ACCOUNTADMIN
+      warehouse: TRANSFORM_WH
+      database: HRIS_DEV
+      schema: DBT_PETER          # personal development schema
+      threads: 4
+    staging:
+      type: snowflake
+      account: <your_account_identifier>
+      user: <your_username>
+      password: <your_password>
+      role: TRANSFORMER       # same least-privilege role CI/CD uses
+      warehouse: TRANSFORM_WH
+      database: HRIS_STAGING
+      schema: ANALYTICS          # base schema only; models go to SILVER and GOLD
+      threads: 4
+    prod:
+      type: snowflake
+      account: <your_account_identifier>
+      user: <your_username>
+      password: <your_password>
+      role: TRANSFORMER       # same least-privilege role CI/CD uses
+      warehouse: TRANSFORM_WH
+      database: HRIS_PROD
+      schema: ANALYTICS          # base schema only; models go to SILVER and GOLD
+      threads: 4

@@ -1,5 +1,5 @@
 /* =====================================================================
-   HRIS Pipeline - Phase 3: event-driven load for DEV
+   HRIS Pipeline - event-driven load for DEV
    Database : HRIS_DEV
    Bucket   : s3://hris-landing-dev-pr518/landing/
 

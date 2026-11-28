@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per day from the start of history to the extract date.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_location
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]
+
+  - name: dim_job_profile
+    columns:
+      - name: job_profile_id
+        data_tests: [unique, not_null]
+
+  - name: dim_employee
+    description: One row per worker with the groupings every KPI uses. No pay columns.
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+      - name: age_group
+        data_tests: [not_null]
+      - name: tenure_group
+        data_tests: [not_null]
+
+  - name: fct_headcount_monthly
+    description: >
+      Grain: one row per employee per month-end they were active. Counting rows for a month gives
+      that month's headcount.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, month_start]
+    columns:
+      - name: employee_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_employee'), field: employee_id}
+      - name: location_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_location'), field: location_id}
+      - name: job_profile_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_job_profile'), field: job_profile_id}
+
+  - name: fct_terminations
+    description: Grain - one row per termination.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, termination_date]
+    columns:
+      - name: employee_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_employee'), field: employee_id}
+
+  - name: fct_promotions
+    description: Grain - one row per promotion.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, promotion_date]
+    columns:
+      - name: to_job_profile_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_job_profile'), field: job_profile_id}
+
+  - name: fct_engagement
+    description: Grain - one row per employee per survey year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, survey_year]
+
+  - name: kpi_workforce_monthly
+    description: One row per month - headcount, hires, terminations, promotions, R12 turnover, promotions YTD.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  - name: kpi_turnover_r12_by_group
+    description: Rolling-12 turnover for the latest month by region, gender, race/ethnicity, job profile, tenure and age group.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [dimension, group_value]
+
+  - name: kpi_engagement_by_year
+    columns:
+      - name: survey_year
+        data_tests: [unique, not_null]
+
+  - name: kpi_engagement_by_group
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [dimension, group_value, survey_year]
+
+  - name: kpi_spanish_locations
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]
+
+  - name: kpi_spanish_managers
+    columns:
+      - name: manager_id
+        data_tests: [unique, not_null]
+
+  - name: refresh_log
+    description: One row per successful dbt build. The dashboard shows max(refreshed_at) as "Data as of".

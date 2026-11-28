@@ -2,8 +2,9 @@
 
 Started nightly by EventBridge Scheduler (no one uploads files by hand).
 For each report it calls the API with the key from Secrets Manager, checks the response,
-and writes it to:
-    s3://<LANDING_BUCKET>/landing/<report>/<extract_date>/<report>_<run_timestamp>.csv
+and writes the same file to each environment's landing bucket:
+    s3://<bucket>/landing/<report>/<extract_date>/<report>_<run_timestamp>.csv
+(DEV, STAGING and PROD each load and model their own copy, as they would from a real Workday tenant.)
 
 Every run gets a new file name, so Snowflake's load history never skips a new extract.
 If any report fails, the others are still landed and the function ends with an error
@@ -12,7 +13,8 @@ If any report fails, the others are still landed and the function ends with an e
 Environment variables:
     API_BASE_URL     https://<api-id>.execute-api.<region>.amazonaws.com/ccx/service/customreport2/siteone_demo/ISU_HRIS
     SECRET_ID        hris/workday-isu
-    LANDING_BUCKET   hris-landing-dev-pr518
+    LANDING_BUCKETS  hris-landing-dev-pr518,hris-landing-staging-pr518,hris-landing-prod-pr518
+                     (comma-separated; the older single LANDING_BUCKET variable still works)
 """
 import json
 import os
@@ -52,12 +54,17 @@ def _fetch(report, key):
         return resp.read().decode("utf-8")
 
 
+def _landing_buckets():
+    value = os.environ.get("LANDING_BUCKETS") or os.environ["LANDING_BUCKET"]
+    return [b.strip() for b in value.split(",") if b.strip()]
+
+
 def lambda_handler(event, context):
     key = _api_key()
     now = datetime.now(timezone.utc)
     extract_date = now.strftime("%Y-%m-%d")
     run_ts = now.strftime("%Y%m%dT%H%M%SZ")
-    bucket = os.environ["LANDING_BUCKET"]
+    buckets = _landing_buckets()
 
     landed, failed = [], []
     for report, first_col in REPORTS.items():
@@ -68,12 +75,13 @@ def lambda_handler(event, context):
             if not header.startswith(first_col) or rows < 1:
                 raise ValueError(f"unexpected content (header '{header[:40]}', {rows} rows)")
             s3_key = f"landing/{report}/{extract_date}/{report}_{run_ts}.csv"
-            s3.put_object(Bucket=bucket, Key=s3_key, Body=body.encode("utf-8"), ContentType="text/csv")
+            for bucket in buckets:
+                s3.put_object(Bucket=bucket, Key=s3_key, Body=body.encode("utf-8"), ContentType="text/csv")
             landed.append({"report": report, "rows": rows, "key": s3_key})
         except (urllib.error.URLError, ValueError) as exc:
             failed.append({"report": report, "error": str(exc)})
 
-    summary = {"run_ts": run_ts, "bucket": bucket, "landed": len(landed), "failed": failed, "files": landed}
+    summary = {"run_ts": run_ts, "buckets": buckets, "landed": len(landed), "failed": failed, "files": landed}
     print(json.dumps(summary))
     if failed:
         raise RuntimeError(f"{len(failed)} of {len(REPORTS)} reports failed: {failed}")

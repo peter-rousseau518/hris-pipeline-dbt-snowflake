@@ -38,7 +38,7 @@ expected = "\n  UNION ALL\n".join(
     f"  SELECT '{t}' AS table_name, {n} AS expected_rows" for t, n in EXPECTED.items())
 
 sql = f"""/* =====================================================================
-   HRIS Pipeline - Phase 3: event-driven load for {env.upper()}
+   HRIS Pipeline - event-driven load for {env.upper()}
    Database : {DB}
    Bucket   : s3://{BUCKET}/landing/
 
@@ -133,8 +133,8 @@ SHOW TASKS LIKE 'LOAD_HRIS_REPORTS';
 """
 
 checks = f"""/* =====================================================================
-   HRIS Pipeline - Phase 3 checks for {env.upper()}
-   Run AFTER the ingest Lambda has run once (guide Part F).
+   HRIS Pipeline - load checks for {env.upper()}
+   Run after an ingest run has landed files in this environment.
    Run ONE query at a time: click anywhere inside a query, then click Run.
    ===================================================================== */
 
@@ -166,6 +166,6 @@ FROM expected e LEFT JOIN latest l ON l.table_name = e.table_name AND l.rn = 1
 ORDER BY e.table_name;
 """
 root = Path(__file__).parent.parent / "snowflake"
-for name, text in ((f"03_event_driven_load_{env}.sql", sql), (f"04_phase3_checks_{env}.sql", checks)):
+for name, text in ((f"03_event_driven_load_{env}.sql", sql), (f"04_load_checks_{env}.sql", checks)):
     (root / name).write_text(text)
     print("wrote snowflake/" + name)
