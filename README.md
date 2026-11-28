@@ -39,6 +39,19 @@ HR reporting usually means exporting spreadsheets from the HRIS by hand and rebu
 
 Groups with fewer than 5 people are suppressed, and sensitive columns are masked for anyone without the HR analyst role.
 
+## Automated ingestion (no manual uploads)
+
+Workday customers usually export data through **Reports-as-a-Service (RaaS)**: each custom report has a URL that an integration system user calls on a schedule. This pipeline imitates that end to end:
+
+1. **Source system (mock Workday).** The 10 reports live in a private bucket (`hris-source-system-pr518`) that stands in for the Workday tenant. They are served only through an API Gateway HTTP API and the `hris-mock-workday-api` Lambda at
+   `GET /ccx/service/customreport2/{tenant}/{owner}/{report}?format=csv`, which rejects any call without the API key.
+2. **Nightly pull.** EventBridge Scheduler starts the `hris-ingest` Lambda at 2:30 AM Eastern. It reads the key from Secrets Manager (`hris/workday-isu`), calls all 10 reports, checks each response, and writes it to
+   `landing/<report>/<extract date>/<report>_<run timestamp>.csv`. Every run gets a new file name, so nothing is ever skipped or overwritten.
+3. **Event-driven load.** The S3 event goes to Snowflake's SQS queue and refreshes the stage's directory table. A stream sees the new files, and the triggered task `LOAD_HRIS_REPORTS` runs COPY INTO for every report against the load contract (`ON_ERROR = SKIP_FILE`).
+4. **Audit.** Each file is recorded in `RAW.LANDING_FILE_LOG` when it arrives and in `RAW.LOAD_AUDIT` with its load status and row counts.
+
+Each night lands a full snapshot of every report, and RAW keeps every snapshot (with `_file_name` and `_loaded_at` on each row). dbt selects the latest extract in Phase 4.
+
 ## Environments
 
 | | DEV | STAGING | PROD |
@@ -52,7 +65,7 @@ Groups with fewer than 5 people are suppressed, and sensitive columns are masked
 |---|---|---|
 | 1 | Design, synthetic data, KPI workbook | ✅ Done |
 | 2 | Foundation: buckets, IAM role, storage integration, RAW tables and the load contract | ✅ Done |
-| 3 | Automated ingestion: mock Workday API, ingest Lambda, EventBridge schedule, event-driven load and LOAD_AUDIT | Planned |
+| 3 | Automated ingestion: mock Workday API, ingest Lambda, EventBridge schedule, event-driven load and LOAD_AUDIT | ✅ Done |
 | 4 | dbt silver and gold models, tests, CI/CD | Planned |
 | 5 | Error path (quarantine and alerts) and automatic dbt refresh | Planned |
 | 6 | PII masking and the Streamlit dashboard | Planned |
@@ -61,20 +74,24 @@ Groups with fewer than 5 people are suppressed, and sensitive columns are masked
 ## Repository layout
 
 ```
-aws/iam/                 IAM policy and trust policy for the Snowflake role
-docs/images/             architecture diagram
-generator/               synthetic data generator and KPI reference queries (DuckDB)
-snowflake/               00 account setup, 01 RAW layer per environment, 02 DEV contract test
-source_system/reports/   the 10 extracts the mock Workday API will serve
-tools/                   load contract (contract.py), contract checker, SQL generator, contract-test helper
+aws/iam/                         IAM policies: Snowflake role, mock API Lambda, ingest Lambda
+docs/images/                     architecture diagram
+generator/                       synthetic data generator and KPI reference queries (DuckDB)
+ingestion/hris_ingest/           ingest Lambda: nightly pull from the report API into S3
+snowflake/                       00 account setup, 01 RAW layer per environment, 02 DEV contract test,
+                                 03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks
+source_system/mock_workday_api/  Lambda behind API Gateway that serves the reports (mock Workday RaaS)
+source_system/reports/           the 10 reports held by the mock Workday source system
+tools/                           load contract, contract checker, SQL generators, contract-test helper
 ```
 
 ## The load contract
 
-`tools/contract.py` is the single definition of every file: column order, Snowflake type and whether a value is required. Two things are generated from it:
+`tools/contract.py` is the single definition of every file: column order, Snowflake type and whether a value is required. Everything that depends on it is generated from it:
 
 - `python3 tools/check_contract.py` checks the 10 files against the contract before anything is loaded.
 - `python3 tools/generate_raw_sql.py` writes the RAW table DDL for all three environments, so the files and the tables can never drift apart.
+- `python3 tools/generate_load_sql.py` writes the COPY statements in the event-driven load task from the same contract.
 
 Every RAW table also records lineage: `_file_name`, `_file_row_number` and `_loaded_at`.
 
