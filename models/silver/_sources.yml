@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: hris
+    description: >
+      Bronze layer. Each environment reads its own RAW schema (HRIS_DEV, HRIS_STAGING or
+      HRIS_PROD), typed by the load contract. Every nightly extract is kept; silver reads the latest.
+    database: "{{ target.database }}"
+    schema: RAW
+    config:
+      loaded_at_field: _loaded_at
+      # Nightly extracts: warn if nothing new has loaded for 2 days, error after 4
+      freshness:
+        warn_after: {count: 2, period: day}
+        error_after: {count: 4, period: day}
+    tables:
+      - name: workers
+        identifier: WORKERS
+        description: One row per worker (active and terminated) per extract.
+      - name: job_history
+        identifier: JOB_HISTORY
+        description: Hire, rehire and promotion events.
+      - name: terminations
+        identifier: TERMINATIONS
+        description: One row per termination.
+      - name: engagement_survey
+        identifier: ENGAGEMENT_SURVEY
+        description: One row per employee per annual survey.
+      - name: locations
+        identifier: LOCATIONS
+        description: Branches and the corporate office.
+      - name: job_profiles
+        identifier: JOB_PROFILES
+        description: Job catalog.
+      - name: supervisory_orgs
+        identifier: SUPERVISORY_ORGS
+        description: Manager positions from company to branch.
+      - name: certifications
+        identifier: CERTIFICATIONS
+        description: Employee certifications (CDL, forklift, pesticide ...).
+      - name: languages
+        identifier: LANGUAGES
+        description: Languages spoken, with proficiency.
+      - name: education
+        identifier: EDUCATION
+        description: Highest education per employee.

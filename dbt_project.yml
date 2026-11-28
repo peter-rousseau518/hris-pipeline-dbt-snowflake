@@ -1,0 +1,30 @@
+name: hris
+version: '1.0.0'
+profile: hris
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  # The synthetic workforce is frozen at the extract date of the generated files. With live HRIS
+  # data this would be removed and the models would use current_date.
+  as_of_date: '2026-11-27'
+  # Rolling-12 and YTD KPIs start here (first month of history in the source system)
+  history_start: '2024-01-01'
+  # Groups smaller than this are flagged so the dashboard can suppress them (Phase 6)
+  min_group_size: 5
+
+# Medallion layers get their own schemas:
+#   silver/ -> SILVER (views: latest extract, cleaned)
+#   gold/   -> GOLD   (tables: star schema and KPI marts)
+# In STAGING and PROD the names are exactly SILVER and GOLD; in DEV and CI they are
+# prefixed with the developer or pull-request schema (see macros/generate_schema_name.sql).
+models:
+  hris:
+    silver:
+      +materialized: view
+      +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold

@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: stg_workers
+    description: One row per worker (active and terminated) from the latest extract.
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+      - name: worker_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Active', 'Terminated']
+      - name: location_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_locations'), field: location_id}
+      - name: job_profile_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_job_profiles'), field: job_profile_id}
+      - name: manager_id
+        description: Null only for the CEO.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_workers'), field: employee_id}
+      - name: last_date_of_hire
+        data_tests: [not_null]
+
+  - name: stg_job_history
+    columns:
+      - name: employee_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_workers'), field: employee_id}
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Hire', 'Rehire', 'Promotion']
+
+  - name: stg_terminations
+    description: One row per termination. Each must belong to a worker in the workers report.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, termination_date]
+    columns:
+      - name: employee_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_workers'), field: employee_id}
+      - name: termination_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Voluntary', 'Involuntary']
+
+  - name: stg_engagement_survey
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, survey_year]
+    columns:
+      - name: engagement_score
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 5}
+
+  - name: stg_locations
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]
+
+  - name: stg_job_profiles
+    columns:
+      - name: job_profile_id
+        data_tests: [unique, not_null]
+
+  - name: stg_supervisory_orgs
+    columns:
+      - name: supervisory_org_id
+        data_tests: [unique, not_null]
+
+  - name: stg_certifications
+    columns:
+      - name: employee_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_workers'), field: employee_id}
+
+  - name: stg_languages
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [employee_id, language]
+
+  - name: stg_education
+    columns:
+      - name: employee_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_workers'), field: employee_id}

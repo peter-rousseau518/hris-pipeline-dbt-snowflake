@@ -46,11 +46,45 @@ Workday customers usually export data through **Reports-as-a-Service (RaaS)**: e
 1. **Source system (mock Workday).** The 10 reports live in a private bucket (`hris-source-system-pr518`) that stands in for the Workday tenant. They are served only through an API Gateway HTTP API and the `hris-mock-workday-api` Lambda at
    `GET /ccx/service/customreport2/{tenant}/{owner}/{report}?format=csv`, which rejects any call without the API key.
 2. **Nightly pull.** EventBridge Scheduler starts the `hris-ingest` Lambda at 2:30 AM Eastern. It reads the key from Secrets Manager (`hris/workday-isu`), calls all 10 reports, checks each response, and writes it to
-   `landing/<report>/<extract date>/<report>_<run timestamp>.csv`. Every run gets a new file name, so nothing is ever skipped or overwritten.
+   `landing/<report>/<extract date>/<report>_<run timestamp>.csv` in the DEV, STAGING and PROD landing buckets. Every run gets a new file name, so nothing is ever skipped or overwritten.
 3. **Event-driven load.** The S3 event goes to Snowflake's SQS queue and refreshes the stage's directory table. A stream sees the new files, and the triggered task `LOAD_HRIS_REPORTS` runs COPY INTO for every report against the load contract (`ON_ERROR = SKIP_FILE`).
 4. **Audit.** Each file is recorded in `RAW.LANDING_FILE_LOG` when it arrives and in `RAW.LOAD_AUDIT` with its load status and row counts.
 
-Each night lands a full snapshot of every report, and RAW keeps every snapshot (with `_file_name` and `_loaded_at` on each row). dbt selects the latest extract in Phase 4.
+Each night lands a full snapshot of every report, and RAW keeps every snapshot (with `_file_name` and `_loaded_at` on each row), and the silver models read only the latest one.
+
+## Transformation (dbt)
+
+| Layer | Schema | What it holds |
+|---|---|---|
+| Bronze | `RAW` | Every nightly extract, typed by the load contract, with `_file_name` and `_loaded_at` |
+| Silver | `SILVER` (views) | `stg_*`: the latest extract of each report, trimmed and renamed, with flags such as `is_active` |
+| Gold | `GOLD` (tables) | Star schema and KPI marts (below) |
+
+**Star schema**
+
+- Dimensions: `dim_employee` (one row per worker with age, tenure and Spanish-speaker flags; no pay columns), `dim_location`, `dim_job_profile`, `dim_date`.
+- Facts: `fct_headcount_monthly` (employee × month-end), `fct_terminations`, `fct_promotions`, `fct_engagement` (employee × survey year).
+
+**KPI marts**
+
+| Model | Grain | KPIs |
+|---|---|---|
+| `kpi_workforce_monthly` | Month | Headcount, hires, terminations, promotions, promotions YTD, average headcount R12, turnover R12 (total and voluntary) |
+| `kpi_turnover_r12_by_group` | Dimension × group | R12 turnover by region, gender, race/ethnicity, job profile, tenure group and age group |
+| `kpi_engagement_by_year` | Survey year | Responses, eligible employees, response rate, average score |
+| `kpi_engagement_by_group` | Dimension × group × year | Average engagement by the same six filters |
+| `kpi_spanish_locations` | Branch | Spanish speakers on staff, coverage of branches that require one |
+| `kpi_spanish_managers` | Manager | Managers with at least one Spanish-speaking direct report |
+
+Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure groups, age groups, age on a past date, and "latest extract". Groups under 5 people are flagged with `is_small_group`.
+
+**Tests (61 in total):** keys are unique and not null, every foreign key points to a real row (workers → locations, job profiles, managers), accepted values, each fact's grain, and two reconciliation tests: the latest month's headcount equals the number of active workers, and every termination belongs to a worker marked Terminated on that date.
+
+**CI/CD (GitHub Actions)**
+
+- Every pull request builds and tests the whole project in its own throwaway schema in HRIS_DEV (`CI_PR_<number>`), dropped when the pull request closes.
+- Merging to `main` deploys to STAGING automatically, then waits for an approval before deploying to PROD.
+- GitHub connects as the `GITHUB_CI` service user with key-pair authentication and the least-privilege `TRANSFORMER` role.
 
 ## Environments
 
@@ -66,7 +100,7 @@ Each night lands a full snapshot of every report, and RAW keeps every snapshot (
 | 1 | Design, synthetic data, KPI workbook | ✅ Done |
 | 2 | Foundation: buckets, IAM role, storage integration, RAW tables and the load contract | ✅ Done |
 | 3 | Automated ingestion: mock Workday API, ingest Lambda, EventBridge schedule, event-driven load and LOAD_AUDIT | ✅ Done |
-| 4 | dbt silver and gold models, tests, CI/CD | Planned |
+| 4 | dbt silver and gold models, tests, CI/CD | ✅ Done |
 | 5 | Error path (quarantine and alerts) and automatic dbt refresh | Planned |
 | 6 | PII masking and the Streamlit dashboard | Planned |
 | 7 | Security hardening (KMS, TLS-only, retention) and documentation | Planned |
@@ -74,14 +108,21 @@ Each night lands a full snapshot of every report, and RAW keeps every snapshot (
 ## Repository layout
 
 ```
+.github/workflows/               CI on every pull request; deploy to STAGING, then PROD after approval
 aws/iam/                         IAM policies: Snowflake role, mock API Lambda, ingest Lambda
+ci/                              dbt profile and requirements for GitHub Actions (no secrets)
 docs/images/                     architecture diagram
 generator/                       synthetic data generator and KPI reference queries (DuckDB)
 ingestion/hris_ingest/           ingest Lambda: nightly pull from the report API into S3
+macros/                          shared HR logic, schema naming per environment, CI cleanup
+models/silver/                   stg_* views over the latest extract, with tests
+models/gold/                     dims, facts and kpi/ marts, with tests
 snowflake/                       00 account setup, 01 RAW layer per environment, 02 DEV contract test,
-                                 03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks
+                                 03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks,
+                                 05 KPI checks against the workbook
 source_system/mock_workday_api/  Lambda behind API Gateway that serves the reports (mock Workday RaaS)
 source_system/reports/           the 10 reports held by the mock Workday source system
+tests/                           reconciliation tests (headcount vs. active workers, terminations vs. workers)
 tools/                           load contract, contract checker, SQL generators, contract-test helper
 ```
 
