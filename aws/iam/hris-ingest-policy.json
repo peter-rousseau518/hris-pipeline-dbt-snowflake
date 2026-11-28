@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteLandingFiles",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": [
+        "arn:aws:s3:::hris-landing-dev-pr518/landing/*",
+        "arn:aws:s3:::hris-landing-staging-pr518/landing/*",
+        "arn:aws:s3:::hris-landing-prod-pr518/landing/*"
+      ]
+    },
+    {
+      "Sid": "ReadApiKey",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:*:442728149661:secret:hris/workday-isu-*"
+    }
+  ]
+}
