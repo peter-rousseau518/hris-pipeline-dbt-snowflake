@@ -1,5 +1,8 @@
 -- Gold: one row per worker, current attributes and the groupings used by every KPI.
 -- Deliberately has no pay columns: the KPIs don't need them (data minimisation).
+-- Sensitive columns are masked for anyone outside HR_ANALYST (see macros/masking.sql).
+{{ config(post_hook="{{ apply_masking({'gender': 'string', 'race_ethnicity': 'string', 'age_group': 'string', 'employee_age': 'number'}) }}") }}
+
 with workers as (
     select
         *,

@@ -1,6 +1,9 @@
 -- Gold: headcount snapshot. Grain: one row per employee per month-end they were active.
 -- Active at month-end = hired on or before it, and not terminated on or before it.
 -- Tenure and age groups are as of that month-end, so history doesn't shift as people age.
+-- Sensitive columns are masked for anyone outside HR_ANALYST (see macros/masking.sql).
+{{ config(post_hook="{{ apply_masking({'gender': 'string', 'race_ethnicity': 'string', 'age_group': 'string'}) }}") }}
+
 with month_ends as (
     select month_start, month_end
     from {{ ref('dim_date') }}

@@ -1,5 +1,8 @@
 -- Gold: engagement survey. Grain: one row per employee per survey year,
 -- with the employee's groupings on the survey date.
+-- Sensitive columns are masked for anyone outside HR_ANALYST (see macros/masking.sql).
+{{ config(post_hook="{{ apply_masking({'gender': 'string', 'race_ethnicity': 'string', 'age_group': 'string'}) }}") }}
+
 with workers as (
     select *, coalesce(termination_date, {{ as_of_date() }}) as reference_date
     from {{ ref('stg_workers') }}

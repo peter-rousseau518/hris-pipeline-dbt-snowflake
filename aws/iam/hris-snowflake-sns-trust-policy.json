@@ -4,12 +4,12 @@
     {
       "Effect": "Allow",
       "Principal": {
-        "AWS": "arn:aws:iam::657566734114:user/soqz1000-s"
+        "AWS": "<SF_AWS_IAM_USER_ARN>"
       },
       "Action": "sts:AssumeRole",
       "Condition": {
         "StringEquals": {
-          "sts:ExternalId": "AO30502_SFCRole=3_/CK0ThjVh8hCH6X1kuWRuaw0o1Y="
+          "sts:ExternalId": "<SF_AWS_EXTERNAL_ID>"
         }
       }
     }
