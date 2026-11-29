@@ -14,13 +14,12 @@ ORDER BY audited_at DESC
 LIMIT 5;
 
 -- 2. What Snowflake sent to SNS, and whether SNS accepted it (STATUS = SUCCESS)
-SELECT created, integration_name, status, error_message, LEFT(message_source, 40) AS source,
-       PARSE_JSON(message):"type"::VARCHAR AS message_type
+SELECT *
 FROM TABLE(HRIS_DEV.INFORMATION_SCHEMA.NOTIFICATION_HISTORY())
 ORDER BY created DESC
 LIMIT 10;
 
--- 3. After the full test run (guide Part G): the loads in STAGING and PROD
+-- 3. After the full test run (guide Part I): the loads in STAGING and PROD
 SELECT 'STAGING' AS env, COUNT_IF(status = 'LOADED') AS loaded, COUNT_IF(status <> 'LOADED') AS failed, MAX(audited_at) AS last_load
 FROM HRIS_STAGING.RAW.LOAD_AUDIT WHERE run_id IS NOT NULL AND audited_at > DATEADD(HOUR, -2, CURRENT_TIMESTAMP())
 UNION ALL

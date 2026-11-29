@@ -81,9 +81,9 @@ Each night lands a full snapshot of every report, and RAW keeps every snapshot (
 | `kpi_spanish_locations` | Branch | Spanish speakers on staff, coverage of branches that require one |
 | `kpi_spanish_managers` | Manager | Managers with at least one Spanish-speaking direct report |
 
-Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure groups, age groups, age on a past date, and "latest extract". Groups under 5 people are flagged with `is_small_group`.
+Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure groups, age groups, age on a past date, and "latest extract". Groups under 5 people are suppressed (see Privacy).
 
-**Tests (61 in total):** keys are unique and not null, every foreign key points to a real row (workers → locations, job profiles, managers), accepted values, each fact's grain, and two reconciliation tests: the latest month's headcount equals the number of active workers, and every termination belongs to a worker marked Terminated on that date.
+**Tests (62 in total):** keys are unique and not null, every foreign key points to a real row (workers → locations, job profiles, managers), accepted values, each fact's grain, and two reconciliation tests: the latest month's headcount equals the number of active workers, and every termination belongs to a worker marked Terminated on that date. A privacy test checks that no small group's numbers are shown.
 
 **CI/CD (GitHub Actions)**
 
@@ -91,6 +91,20 @@ Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure gro
 - Merging to `main` deploys to STAGING automatically, then waits for an approval before deploying to PROD.
 - New data rebuilds STAGING and PROD automatically (`refresh.yml`), started by the load itself; no approval is needed because it runs code already approved on `main`.
 - GitHub connects as the `GITHUB_CI` service user with key-pair authentication and the least-privilege `TRANSFORMER` role.
+
+## Privacy
+
+HR data is the most sensitive data a company holds, so the pipeline protects it at three levels, even though every record here is fictitious.
+
+- **Data minimisation.** Gold carries no pay columns; pay stays in silver, which only HR analysts can read.
+- **Column masking.** Snowflake masking policies (`snowflake/09_privacy.sql`) hide gender, race/ethnicity, age and pay at the individual level. Only the `HR_ANALYST` role (and the `TRANSFORMER` role dbt uses) sees real values; `HRIS_VIEWER` sees `*****` or NULL. dbt re-attaches the policies after every build (`macros/masking.sql`), so a rebuild can never leave a column exposed.
+- **Small-group suppression.** In the KPI marts, any group under 5 people (turnover) or 5 responses (engagement) has its numbers set to null, so no one can work out an individual's result from a tiny group. A dbt test (`assert_small_groups_suppressed`) fails the build if one ever leaks.
+
+## Dashboard
+
+A Streamlit in Snowflake app (`dashboard/streamlit_app.py`) reads only the PROD gold KPI marts and refreshes itself when dbt rebuilds them (it checks `REFRESH_LOG`). Tabs: Overview, Headcount & Turnover, Turnover by Group (region, gender, race/ethnicity, job profile, tenure group, age group), Engagement, and Spanish Speakers (coverage by region and the branches with gaps).
+
+![Dashboard overview](docs/images/dashboard-overview.png)
 
 ## Environments
 
@@ -108,7 +122,7 @@ Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure gro
 | 3 | Automated ingestion: mock Workday API, ingest Lambda, EventBridge schedule, event-driven load and LOAD_AUDIT | ✅ Done |
 | 4 | dbt silver and gold models, tests, CI/CD | ✅ Done |
 | 5 | Error path (quarantine and alerts) and automatic dbt refresh | ✅ Done |
-| 6 | PII masking and the Streamlit dashboard | Planned |
+| 6 | PII masking and the Streamlit dashboard | ✅ Done |
 | 7 | Security hardening (KMS, TLS-only, retention) and documentation | Planned |
 
 ## Repository layout
@@ -120,6 +134,7 @@ aws/lambda/                      move failed files to quarantine; start the dbt 
 aws/sns/                         subscription filter policies for hris-pipeline-events
 aws/test-files/                  a file that breaks the contract, for testing the error path
 ci/                              dbt profile and requirements for GitHub Actions (no secrets)
+dashboard/                       Streamlit in Snowflake app
 docs/images/                     architecture diagram
 generator/                       synthetic data generator and KPI reference queries (DuckDB)
 ingestion/hris_ingest/           ingest Lambda: nightly pull from the report API into S3
@@ -129,7 +144,8 @@ models/gold/                     dims, facts and kpi/ marts, with tests
 snowflake/                       00 account setup, 01 RAW layer per environment, 02 DEV contract test,
                                  03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks,
                                  05 KPI checks against the workbook, 06 SNS integration,
-                                 07 load with alerts per environment, 08 error-path checks
+                                 07 load with alerts per environment, 08 error-path checks,
+                                 09 privacy (roles, masking policies), 10 privacy checks
 source_system/mock_workday_api/  Lambda behind API Gateway that serves the reports (mock Workday RaaS)
 source_system/reports/           the 10 reports held by the mock Workday source system
 tests/                           reconciliation tests (headcount vs. active workers, terminations vs. workers)

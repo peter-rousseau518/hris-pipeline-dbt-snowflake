@@ -257,7 +257,7 @@ $$;
 -- 3. The triggered task: logs the new files, then calls the procedure.
 --    ERROR_INTEGRATION sends a message to SNS (and so to your email) if the task itself fails.
 CREATE OR REPLACE TASK LOAD_HRIS_REPORTS
-  WAREHOUSE         = COMPUTE_WH
+  WAREHOUSE         = TRANSFORM_WH
   ERROR_INTEGRATION = HRIS_EVENTS_SNS
   WHEN SYSTEM$STREAM_HAS_DATA('HRIS_STAGING.RAW.LANDING_FILES_STREAM')
 AS

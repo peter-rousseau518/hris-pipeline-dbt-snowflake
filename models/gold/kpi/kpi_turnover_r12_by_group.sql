@@ -1,6 +1,7 @@
 -- KPI mart: rolling-12 turnover for the latest month, broken out by each filter the business uses.
 -- Grain: one row per dimension and group (e.g. dimension = 'Region', group_value = 'Texas').
--- is_small_group flags groups under the minimum size so the dashboard can suppress them.
+-- Privacy: groups smaller than var('min_group_size') people are suppressed. Their headcount,
+-- terminations and rates are null, so nobody can work out who left from a tiny group.
 {% set dimensions = {
     'Region': 'region',
     'Gender': 'gender',
@@ -51,15 +52,20 @@ by_group as (
     ) tm on tm.group_value = hc.group_value
     {% if not loop.last %}union all{% endif %}
     {% endfor %}
+),
+
+flagged as (
+    select *, avg_headcount < {{ var('min_group_size') }} as is_small_group
+    from by_group
 )
 
 select
     dimension,
     group_value,
-    round(avg_headcount, 1)                                     as avg_headcount_r12,
-    terminations                                                as terminations_r12,
-    voluntary_terminations                                      as voluntary_terminations_r12,
-    round(terminations / avg_headcount, 6)                      as turnover_rate_r12,
-    round(voluntary_terminations / avg_headcount, 6)            as voluntary_turnover_rate_r12,
-    avg_headcount < {{ var('min_group_size') }}                 as is_small_group
-from by_group
+    is_small_group,
+    case when not is_small_group then round(avg_headcount, 1) end                          as avg_headcount_r12,
+    case when not is_small_group then terminations end                                     as terminations_r12,
+    case when not is_small_group then voluntary_terminations end                           as voluntary_terminations_r12,
+    case when not is_small_group then round(terminations / avg_headcount, 6) end           as turnover_rate_r12,
+    case when not is_small_group then round(voluntary_terminations / avg_headcount, 6) end as voluntary_turnover_rate_r12
+from flagged

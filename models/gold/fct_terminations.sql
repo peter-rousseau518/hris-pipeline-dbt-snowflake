@@ -1,4 +1,7 @@
 -- Gold: one row per termination, with the worker's groupings at the termination date.
+-- Sensitive columns are masked for anyone outside HR_ANALYST (see macros/masking.sql).
+{{ config(post_hook="{{ apply_masking({'gender': 'string', 'race_ethnicity': 'string', 'age_group': 'string'}) }}") }}
+
 select
     t.employee_id,
     t.termination_date,

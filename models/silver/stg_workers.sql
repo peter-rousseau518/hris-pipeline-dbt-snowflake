@@ -1,4 +1,7 @@
 -- Silver: one row per worker from the latest extract. Pay stays in silver (Phase 6 masks it) and is not carried into gold.
+-- Sensitive columns are masked for anyone outside HR_ANALYST (see macros/masking.sql).
+{{ config(post_hook="{{ apply_masking({'gender': 'string', 'race_ethnicity': 'string', 'employee_age': 'number', 'annual_base_salary': 'number', 'hourly_rate': 'number'}) }}") }}
+
 with latest as (
     {{ latest_extract(source('hris', 'workers')) }}
 )
