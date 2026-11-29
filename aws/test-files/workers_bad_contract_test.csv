@@ -1,0 +1,4 @@
+Employee_ID,Worker_Status,Location_ID,Region,Manager_ID,Employee_Age,Employee_Tenure,Race_Ethnicity,Gender,Salary_Hourly,Last_Date_of_Hire,Original_Date_of_Hire,Termination_Date,Job_Profile_ID,Business_Title,Salary_Grade,Annual_Base_Salary,Hourly_Rate
+E999001,Active,L1001,Northeast,E100002,34,2.1,White,Female,Hourly,2024-10-01,2024-10-01,,JP001,Yard Associate,H1,37440,18.00
+E999002,Active,L1001,Northeast,E100002,N/A,1.4,Hispanic or Latino,Male,Hourly,2025-06-15,2025-06-15,,JP001,Yard Associate,H1,37440,18.00
+E999003,Active,L1001,Northeast,E100002,41,0.8,Black or African American,Male,Hourly,2026-01-12,2026-01-12,,JP002,Driver,H2,45760,22.00

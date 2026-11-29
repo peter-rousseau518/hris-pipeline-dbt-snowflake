@@ -1,0 +1,66 @@
+name: dbt scheduled refresh
+
+# Rebuilds SILVER and GOLD after new files load into RAW. Runs code that is already
+# approved on main, so it does not wait for approval.
+#
+# Triggers:
+#   repository_dispatch "raw-loaded": sent by the Lambda hris-start-dbt-refresh right after
+#                                     Snowflake loads new files (STAGING or PROD)
+#   schedule:                         daily safety net for PROD (6 AM Eastern, after the 2:30 AM load)
+#   workflow_dispatch:                run by hand (Actions -> dbt scheduled refresh -> Run workflow)
+on:
+  repository_dispatch:
+    types: [raw-loaded]
+  schedule:
+    - cron: "0 11 * * *"   # daily 11:00 UTC = 6:00 AM EST / 7:00 AM EDT
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Environment to refresh"
+        type: choice
+        options: [prod, staging]
+        default: prod
+
+env:
+  SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+  SNOWFLAKE_PRIVATE_KEY_PATH: ${{ github.workspace }}/rsa_key.p8
+  # prod or staging: from the Lambda's payload, the manual input, or prod for the schedule
+  TARGET: ${{ github.event.client_payload.environment || inputs.target || 'prod' }}
+
+# Shares the "deploy" group with deploy.yml: only one dbt run at a time, so a refresh
+# never overlaps a deployment. A newer run waits for the running one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh ${{ github.event.client_payload.environment || inputs.target || 'prod' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check target
+        run: |
+          case "$TARGET" in
+            prod|staging) echo "Refreshing $TARGET" ;;
+            *) echo "Unknown target '$TARGET' (expected prod or staging)"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dbt
+        run: pip install -r ci/requirements.txt
+      - name: Write Snowflake private key
+        run: |
+          printf '%s\n' "$SNOWFLAKE_PRIVATE_KEY" > rsa_key.p8
+          chmod 600 rsa_key.p8
+        env:
+          SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+      - name: dbt deps
+        run: dbt deps --profiles-dir ci
+      - name: Source freshness (warns if no new extract in 2 days)
+        run: dbt source freshness --profiles-dir ci --target "$TARGET"
+        continue-on-error: true
+      - name: dbt build
+        run: dbt build --profiles-dir ci --target "$TARGET"

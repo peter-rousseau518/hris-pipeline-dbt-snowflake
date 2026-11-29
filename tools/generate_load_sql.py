@@ -51,6 +51,8 @@ sql = f"""/* ===================================================================
 
    Generated from tools/contract.py by tools/generate_load_sql.py - edit the contract, not this file.
    Run with Run All. Safe to re-run.
+   Phase 5 replaces the task with 07_load_with_alerts_<env>.sql (same flow, plus alerts and the dbt refresh).
+   Once 07 has run, don't run this script again: it would put back the version without alerts.
    ===================================================================== */
 
 USE ROLE ACCOUNTADMIN;
@@ -150,14 +152,14 @@ ORDER BY scheduled_time DESC LIMIT 5;
 -- Which files arrived? Expect 10 rows per ingest run
 SELECT * FROM LANDING_FILE_LOG ORDER BY logged_at DESC;
 
--- Did every file load? Expect 10 rows per run, all "Loaded"
+-- Did every file load? Expect 10 rows per run, all LOADED
 SELECT * FROM LOAD_AUDIT ORDER BY audited_at DESC, table_name;
 
 -- Rows per file vs. what the source system holds: every row must match
 WITH latest AS (
   SELECT table_name, file_name, rows_loaded,
          ROW_NUMBER() OVER (PARTITION BY table_name ORDER BY loaded_at DESC) AS rn
-  FROM LOAD_AUDIT WHERE status = 'Loaded'),
+  FROM LOAD_AUDIT WHERE UPPER(status) = 'LOADED'),
 expected AS (
 {expected})
 SELECT e.table_name, l.file_name, l.rows_loaded, e.expected_rows,

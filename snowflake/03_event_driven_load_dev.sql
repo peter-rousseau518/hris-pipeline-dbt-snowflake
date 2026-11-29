@@ -12,6 +12,8 @@
 
    Generated from tools/contract.py by tools/generate_load_sql.py - edit the contract, not this file.
    Run with Run All. Safe to re-run.
+   Phase 5 replaces the task with 07_load_with_alerts_<env>.sql (same flow, plus alerts and the dbt refresh).
+   Once 07 has run, don't run this script again: it would put back the version without alerts.
    ===================================================================== */
 
 USE ROLE ACCOUNTADMIN;

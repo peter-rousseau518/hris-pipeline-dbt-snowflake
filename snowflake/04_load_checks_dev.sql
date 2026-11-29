@@ -16,14 +16,14 @@ ORDER BY scheduled_time DESC LIMIT 5;
 -- Which files arrived? Expect 10 rows per ingest run
 SELECT * FROM LANDING_FILE_LOG ORDER BY logged_at DESC;
 
--- Did every file load? Expect 10 rows per run, all "Loaded"
+-- Did every file load? Expect 10 rows per run, all LOADED
 SELECT * FROM LOAD_AUDIT ORDER BY audited_at DESC, table_name;
 
 -- Rows per file vs. what the source system holds: every row must match
 WITH latest AS (
   SELECT table_name, file_name, rows_loaded,
          ROW_NUMBER() OVER (PARTITION BY table_name ORDER BY loaded_at DESC) AS rn
-  FROM LOAD_AUDIT WHERE status = 'Loaded'),
+  FROM LOAD_AUDIT WHERE UPPER(status) = 'LOADED'),
 expected AS (
   SELECT 'WORKERS' AS table_name, 17593 AS expected_rows
   UNION ALL

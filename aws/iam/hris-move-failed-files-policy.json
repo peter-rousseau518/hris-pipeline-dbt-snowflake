@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadAndDeleteFailedLandingFiles",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::hris-landing-dev-pr518/landing/*",
+        "arn:aws:s3:::hris-landing-staging-pr518/landing/*",
+        "arn:aws:s3:::hris-landing-prod-pr518/landing/*"
+      ]
+    },
+    {
+      "Sid": "WriteQuarantine",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::hris-quarantine-pr518/*"
+    }
+  ]
+}
