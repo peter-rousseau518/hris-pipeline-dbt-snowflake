@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::657566734114:user/soqz1000-s"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "sts:ExternalId": "AO30502_SFCRole=3_/CK0ThjVh8hCH6X1kuWRuaw0o1Y="
+        }
+      }
+    }
+  ]
+}

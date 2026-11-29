@@ -50,6 +50,11 @@ Workday customers usually export data through **Reports-as-a-Service (RaaS)**: e
 3. **Event-driven load.** The S3 event goes to Snowflake's SQS queue and refreshes the stage's directory table. A stream sees the new files, and the triggered task `LOAD_HRIS_REPORTS` runs COPY INTO for every report against the load contract (`ON_ERROR = SKIP_FILE`).
 4. **Audit.** Each file is recorded in `RAW.LANDING_FILE_LOG` when it arrives and in `RAW.LOAD_AUDIT` with its load status and row counts.
 
+5. **Alerts and refresh.** The load procedure publishes to one SNS topic, `hris-pipeline-events`:
+   - `FAILED_FILES` when a file breaks the contract: you get an email, and the `hris-move-failed-files` Lambda moves the file to `s3://hris-quarantine-pr518/<env>/<report>/<date>/` with Snowflake's error beside it, so the source team can fix it and the next load isn't blocked.
+   - `FILES_LOADED` when files load: the `hris-start-dbt-refresh` Lambda sends a `repository_dispatch` to GitHub, and the **dbt scheduled refresh** workflow rebuilds and tests SILVER and GOLD in STAGING and PROD. A daily 6 AM run is the safety net.
+   - Failures of the Snowflake task or the ingest Lambda also go to the topic, and so to email.
+
 Each night lands a full snapshot of every report, and RAW keeps every snapshot (with `_file_name` and `_loaded_at` on each row), and the silver models read only the latest one.
 
 ## Transformation (dbt)
@@ -84,6 +89,7 @@ Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure gro
 
 - Every pull request builds and tests the whole project in its own throwaway schema in HRIS_DEV (`CI_PR_<number>`), dropped when the pull request closes.
 - Merging to `main` deploys to STAGING automatically, then waits for an approval before deploying to PROD.
+- New data rebuilds STAGING and PROD automatically (`refresh.yml`), started by the load itself; no approval is needed because it runs code already approved on `main`.
 - GitHub connects as the `GITHUB_CI` service user with key-pair authentication and the least-privilege `TRANSFORMER` role.
 
 ## Environments
@@ -101,7 +107,7 @@ Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure gro
 | 2 | Foundation: buckets, IAM role, storage integration, RAW tables and the load contract | ✅ Done |
 | 3 | Automated ingestion: mock Workday API, ingest Lambda, EventBridge schedule, event-driven load and LOAD_AUDIT | ✅ Done |
 | 4 | dbt silver and gold models, tests, CI/CD | ✅ Done |
-| 5 | Error path (quarantine and alerts) and automatic dbt refresh | Planned |
+| 5 | Error path (quarantine and alerts) and automatic dbt refresh | ✅ Done |
 | 6 | PII masking and the Streamlit dashboard | Planned |
 | 7 | Security hardening (KMS, TLS-only, retention) and documentation | Planned |
 
@@ -109,7 +115,10 @@ Each HR rule is written once, as a macro (`macros/hris_helpers.sql`): tenure gro
 
 ```
 .github/workflows/               CI on every pull request; deploy to STAGING, then PROD after approval
-aws/iam/                         IAM policies: Snowflake role, mock API Lambda, ingest Lambda
+aws/iam/                         IAM policies for the Snowflake roles and the Lambdas
+aws/lambda/                      move failed files to quarantine; start the dbt refresh
+aws/sns/                         subscription filter policies for hris-pipeline-events
+aws/test-files/                  a file that breaks the contract, for testing the error path
 ci/                              dbt profile and requirements for GitHub Actions (no secrets)
 docs/images/                     architecture diagram
 generator/                       synthetic data generator and KPI reference queries (DuckDB)
@@ -119,7 +128,8 @@ models/silver/                   stg_* views over the latest extract, with tests
 models/gold/                     dims, facts and kpi/ marts, with tests
 snowflake/                       00 account setup, 01 RAW layer per environment, 02 DEV contract test,
                                  03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks,
-                                 05 KPI checks against the workbook
+                                 05 KPI checks against the workbook, 06 SNS integration,
+                                 07 load with alerts per environment, 08 error-path checks
 source_system/mock_workday_api/  Lambda behind API Gateway that serves the reports (mock Workday RaaS)
 source_system/reports/           the 10 reports held by the mock Workday source system
 tests/                           reconciliation tests (headcount vs. active workers, terminations vs. workers)
