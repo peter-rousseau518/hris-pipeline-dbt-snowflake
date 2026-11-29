@@ -28,3 +28,6 @@ models:
     gold:
       +materialized: table
       +schema: gold
+      # Permanent tables, so PROD gold gets the 7-day Time Travel set in snowflake/11_retention.sql
+      # (dbt's default transient tables get at most 1 day)
+      +transient: false

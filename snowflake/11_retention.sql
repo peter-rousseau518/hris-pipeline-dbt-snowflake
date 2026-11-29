@@ -1,0 +1,197 @@
+/* =====================================================================
+   HRIS Pipeline - Phase 7: retention and recovery in Snowflake (run as ACCOUNTADMIN, Run All)
+
+   Part 1  Time Travel: 7 days on PROD RAW and GOLD (Enterprise edition), so a dropped or damaged
+           table can be recovered. DEV and STAGING keep the 1-day default; they can be reloaded.
+   Part 2  A weekly purge task per environment: RAW keeps 90 days of nightly snapshots (the original
+           files stay in S3 for 7 years), never deleting the latest extract; LOAD_AUDIT and
+           LANDING_FILE_LOG keep 2 years. Failures email you through HRIS_EVENTS_SNS.
+   Part 3  Checks and recovery examples
+
+   GOLD tables are permanent from Phase 7 on (dbt_project.yml: +transient: false); transient tables
+   only get 1 day of Time Travel. Run this script after the Phase 7 deploy to PROD.
+   Safe to re-run.
+   ===================================================================== */
+
+USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE COMPUTE_WH;
+
+-- ---------------------------------------------------------------------
+-- Part 1. Time Travel
+-- ---------------------------------------------------------------------
+ALTER SCHEMA HRIS_PROD.RAW  SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER SCHEMA HRIS_PROD.GOLD SET DATA_RETENTION_TIME_IN_DAYS = 7;
+-- Tables already in the schema keep their own setting, so set the RAW tables explicitly too
+
+ALTER TABLE HRIS_PROD.RAW.WORKERS SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.JOB_HISTORY SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.TERMINATIONS SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.ENGAGEMENT_SURVEY SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.LOCATIONS SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.JOB_PROFILES SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.SUPERVISORY_ORGS SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.CERTIFICATIONS SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.LANGUAGES SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.EDUCATION SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.LOAD_AUDIT SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER TABLE HRIS_PROD.RAW.LANDING_FILE_LOG SET DATA_RETENTION_TIME_IN_DAYS = 7;
+
+-- ---------------------------------------------------------------------
+-- Part 2. Weekly purge, Sundays 4:00 AM Eastern
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE TASK HRIS_DEV.RAW.PURGE_OLD_EXTRACTS
+  WAREHOUSE         = TRANSFORM_WH
+  SCHEDULE          = 'USING CRON 0 4 * * 0 America/New_York'
+  ERROR_INTEGRATION = HRIS_EVENTS_SNS
+AS
+EXECUTE IMMEDIATE
+$$
+BEGIN
+  DELETE FROM HRIS_DEV.RAW.WORKERS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.WORKERS);
+  DELETE FROM HRIS_DEV.RAW.JOB_HISTORY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.JOB_HISTORY);
+  DELETE FROM HRIS_DEV.RAW.TERMINATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.TERMINATIONS);
+  DELETE FROM HRIS_DEV.RAW.ENGAGEMENT_SURVEY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.ENGAGEMENT_SURVEY);
+  DELETE FROM HRIS_DEV.RAW.LOCATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.LOCATIONS);
+  DELETE FROM HRIS_DEV.RAW.JOB_PROFILES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.JOB_PROFILES);
+  DELETE FROM HRIS_DEV.RAW.SUPERVISORY_ORGS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.SUPERVISORY_ORGS);
+  DELETE FROM HRIS_DEV.RAW.CERTIFICATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.CERTIFICATIONS);
+  DELETE FROM HRIS_DEV.RAW.LANGUAGES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.LANGUAGES);
+  DELETE FROM HRIS_DEV.RAW.EDUCATION
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_DEV.RAW.EDUCATION);
+  DELETE FROM HRIS_DEV.RAW.LOAD_AUDIT       WHERE audited_at < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  DELETE FROM HRIS_DEV.RAW.LANDING_FILE_LOG WHERE logged_at  < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  RETURN 'Purge complete';
+END;
+$$;
+ALTER TASK HRIS_DEV.RAW.PURGE_OLD_EXTRACTS RESUME;
+
+CREATE OR REPLACE TASK HRIS_STAGING.RAW.PURGE_OLD_EXTRACTS
+  WAREHOUSE         = TRANSFORM_WH
+  SCHEDULE          = 'USING CRON 0 4 * * 0 America/New_York'
+  ERROR_INTEGRATION = HRIS_EVENTS_SNS
+AS
+EXECUTE IMMEDIATE
+$$
+BEGIN
+  DELETE FROM HRIS_STAGING.RAW.WORKERS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.WORKERS);
+  DELETE FROM HRIS_STAGING.RAW.JOB_HISTORY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.JOB_HISTORY);
+  DELETE FROM HRIS_STAGING.RAW.TERMINATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.TERMINATIONS);
+  DELETE FROM HRIS_STAGING.RAW.ENGAGEMENT_SURVEY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.ENGAGEMENT_SURVEY);
+  DELETE FROM HRIS_STAGING.RAW.LOCATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.LOCATIONS);
+  DELETE FROM HRIS_STAGING.RAW.JOB_PROFILES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.JOB_PROFILES);
+  DELETE FROM HRIS_STAGING.RAW.SUPERVISORY_ORGS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.SUPERVISORY_ORGS);
+  DELETE FROM HRIS_STAGING.RAW.CERTIFICATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.CERTIFICATIONS);
+  DELETE FROM HRIS_STAGING.RAW.LANGUAGES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.LANGUAGES);
+  DELETE FROM HRIS_STAGING.RAW.EDUCATION
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_STAGING.RAW.EDUCATION);
+  DELETE FROM HRIS_STAGING.RAW.LOAD_AUDIT       WHERE audited_at < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  DELETE FROM HRIS_STAGING.RAW.LANDING_FILE_LOG WHERE logged_at  < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  RETURN 'Purge complete';
+END;
+$$;
+ALTER TASK HRIS_STAGING.RAW.PURGE_OLD_EXTRACTS RESUME;
+
+CREATE OR REPLACE TASK HRIS_PROD.RAW.PURGE_OLD_EXTRACTS
+  WAREHOUSE         = TRANSFORM_WH
+  SCHEDULE          = 'USING CRON 0 4 * * 0 America/New_York'
+  ERROR_INTEGRATION = HRIS_EVENTS_SNS
+AS
+EXECUTE IMMEDIATE
+$$
+BEGIN
+  DELETE FROM HRIS_PROD.RAW.WORKERS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.WORKERS);
+  DELETE FROM HRIS_PROD.RAW.JOB_HISTORY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.JOB_HISTORY);
+  DELETE FROM HRIS_PROD.RAW.TERMINATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.TERMINATIONS);
+  DELETE FROM HRIS_PROD.RAW.ENGAGEMENT_SURVEY
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.ENGAGEMENT_SURVEY);
+  DELETE FROM HRIS_PROD.RAW.LOCATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.LOCATIONS);
+  DELETE FROM HRIS_PROD.RAW.JOB_PROFILES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.JOB_PROFILES);
+  DELETE FROM HRIS_PROD.RAW.SUPERVISORY_ORGS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.SUPERVISORY_ORGS);
+  DELETE FROM HRIS_PROD.RAW.CERTIFICATIONS
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.CERTIFICATIONS);
+  DELETE FROM HRIS_PROD.RAW.LANGUAGES
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.LANGUAGES);
+  DELETE FROM HRIS_PROD.RAW.EDUCATION
+   WHERE _loaded_at < DATEADD(DAY, -90, CURRENT_TIMESTAMP())
+     AND _file_name <> (SELECT MAX(_file_name) FROM HRIS_PROD.RAW.EDUCATION);
+  DELETE FROM HRIS_PROD.RAW.LOAD_AUDIT       WHERE audited_at < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  DELETE FROM HRIS_PROD.RAW.LANDING_FILE_LOG WHERE logged_at  < DATEADD(YEAR, -2, CURRENT_TIMESTAMP());
+  RETURN 'Purge complete';
+END;
+$$;
+ALTER TASK HRIS_PROD.RAW.PURGE_OLD_EXTRACTS RESUME;
+
+-- ---------------------------------------------------------------------
+-- Part 3. Checks
+-- ---------------------------------------------------------------------
+-- RAW and GOLD in PROD: retention_time = 7
+SHOW SCHEMAS IN DATABASE HRIS_PROD;
+
+-- GOLD tables in PROD: kind is no longer TRANSIENT, retention_time = 7
+SHOW TABLES IN SCHEMA HRIS_PROD.GOLD;
+
+-- 3 purge tasks, state started, next run Sunday 4 AM
+SHOW TASKS LIKE 'PURGE_OLD_EXTRACTS' IN ACCOUNT;
+
+-- ---------------------------------------------------------------------
+-- Recovery examples (Time Travel)
+-- ---------------------------------------------------------------------
+-- How many active employees did the gold table show 2 hours ago?
+--   SELECT COUNT(*) FROM HRIS_PROD.GOLD.DIM_EMPLOYEE AT (OFFSET => -60*60*2) WHERE is_active;
+-- Bring back a table dropped by mistake:
+--   UNDROP TABLE HRIS_PROD.RAW.WORKERS;
+-- Restore a table as it was 2 hours ago, side by side:
+--   CREATE TABLE HRIS_PROD.RAW.WORKERS_RESTORED CLONE HRIS_PROD.RAW.WORKERS AT (OFFSET => -60*60*2);

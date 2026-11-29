@@ -100,6 +100,14 @@ HR data is the most sensitive data a company holds, so the pipeline protects it 
 - **Column masking.** Snowflake masking policies (`snowflake/09_privacy.sql`) hide gender, race/ethnicity, age and pay at the individual level. Only the `HR_ANALYST` role (and the `TRANSFORMER` role dbt uses) sees real values; `HRIS_VIEWER` sees `*****` or NULL. dbt re-attaches the policies after every build (`macros/masking.sql`), so a rebuild can never leave a column exposed.
 - **Small-group suppression.** In the KPI marts, any group under 5 people (turnover) or 5 responses (engagement) has its numbers set to null, so no one can work out an individual's result from a tiny group. A dbt test (`assert_small_groups_suppressed`) fails the build if one ever leaks.
 
+## Security, retention and cost
+
+- **No stored credentials.** Snowflake reaches S3 and SNS through IAM roles with external IDs (storage and notification integrations). GitHub Actions signs in to Snowflake as the `GITHUB_CI` service user with key-pair authentication; the private key lives only in GitHub secrets. The report API key lives in AWS Secrets Manager.
+- **Least privilege.** Each Lambda and Snowflake role can do one job: the ingest Lambda can only write to `landing/`, the mock API can only read the source reports, the quarantine Lambda can only move files between landing and quarantine, and dbt's `TRANSFORMER` role can only read RAW and build SILVER and GOLD.
+- **Encryption.** S3 buckets and the SNS topic use one customer-managed KMS key (`alias/hris-pipeline`), and every bucket denies requests that don't use TLS. Settings per bucket: `aws/s3/README.md`.
+- **Retention.** S3 keeps PROD extracts 7 years (Glacier after 90 days), DEV and STAGING 90 days, quarantine 180 days, with versioning on every bucket. In Snowflake, PROD RAW and GOLD have 7 days of Time Travel, and a weekly task keeps 90 days of snapshots in RAW (never the latest) and 2 years of load history (`snowflake/11_retention.sql`).
+- **Cost.** X-Small warehouses that suspend after 60 seconds, loads and dbt on `TRANSFORM_WH`, the dashboard on `STREAMLIT_WH`, each with a resource monitor.
+
 ## Dashboard
 
 A Streamlit in Snowflake app (`dashboard/streamlit_app.py`) reads only the PROD gold KPI marts and refreshes itself when dbt rebuilds them (it checks `REFRESH_LOG`). Tabs: Overview, Headcount & Turnover, Turnover by Group (region, gender, race/ethnicity, job profile, tenure group, age group), Engagement, and Spanish Speakers (coverage by region and the branches with gaps).
@@ -123,7 +131,7 @@ A Streamlit in Snowflake app (`dashboard/streamlit_app.py`) reads only the PROD 
 | 4 | dbt silver and gold models, tests, CI/CD | ✅ Done |
 | 5 | Error path (quarantine and alerts) and automatic dbt refresh | ✅ Done |
 | 6 | PII masking and the Streamlit dashboard | ✅ Done |
-| 7 | Security hardening (KMS, TLS-only, retention) and documentation | Planned |
+| 7 | Security hardening (KMS, TLS-only, retention) and documentation | ✅ Done |
 
 ## Repository layout
 
@@ -131,6 +139,7 @@ A Streamlit in Snowflake app (`dashboard/streamlit_app.py`) reads only the PROD 
 .github/workflows/               CI on every pull request; deploy to STAGING, then PROD after approval
 aws/iam/                         IAM policies for the Snowflake roles and the Lambdas
 aws/lambda/                      move failed files to quarantine; start the dbt refresh
+aws/s3/                          TLS-only bucket policies; encryption and lifecycle settings
 aws/sns/                         subscription filter policies for hris-pipeline-events
 aws/test-files/                  a file that breaks the contract, for testing the error path
 ci/                              dbt profile and requirements for GitHub Actions (no secrets)
@@ -145,7 +154,7 @@ snowflake/                       00 account setup, 01 RAW layer per environment,
                                  03 event-driven load (stage, stream, task, LOAD_AUDIT), 04 load checks,
                                  05 KPI checks against the workbook, 06 SNS integration,
                                  07 load with alerts per environment, 08 error-path checks,
-                                 09 privacy (roles, masking policies), 10 privacy checks
+                                 09 privacy (roles, masking policies), 10 privacy checks, 11 retention
 source_system/mock_workday_api/  Lambda behind API Gateway that serves the reports (mock Workday RaaS)
 source_system/reports/           the 10 reports held by the mock Workday source system
 tests/                           reconciliation tests (headcount vs. active workers, terminations vs. workers)
